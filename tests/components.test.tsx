@@ -18,11 +18,15 @@ import { MotionContext } from '../src/motion'
 import { photos } from '../src/data/photos'
 import { resumeUrl } from '../src/data/profile'
 import Layout from '../src/components/Layout'
+import Footer from '../src/components/Footer'
 import PauseButton from '../src/components/PauseButton'
 import SkyControls from '../src/components/SkyControls'
 import Navbar from '../src/components/Navbar'
 import TechChip from '../src/components/TechChip'
 import About from '../src/components/About'
+import Skills from '../src/components/Skills'
+import SkyHint from '../src/components/SkyHint'
+import { featuredFaqs } from '../src/data/faqs'
 import { skillGroups } from '../src/data/skills'
 import { EmailTimeoutError, sendContactEmail } from '../src/utils/sendEmail'
 
@@ -55,24 +59,50 @@ describe('TechChip', () => {
   )
 })
 
-describe('About skills', () => {
-  it.each(skillGroups.map((group) => [group.name, group.skills.length]))(
-    'shows at most 5 %s skills before "+N more" when there are more than 6',
-    (name, count) => {
-      render(<About />)
-      const group = within(screen.getByRole('region', { name }))
-      const [firstList] = group.getAllByRole('list')
-      if (count > 6) {
-        expect(within(firstList).getAllByRole('listitem')).toHaveLength(5)
-        expect(group.getByText(`+${count - 5} more`)).toBeTruthy()
-        // The rest stay in the HTML for search engines, just hidden.
-        expect(firstList.querySelectorAll('li')).toHaveLength(count)
-      } else {
-        expect(within(firstList).getAllByRole('listitem')).toHaveLength(count)
-        expect(group.queryByText(/more$/)).toBeNull()
-      }
-    },
-  )
+describe('Skills', () => {
+  it('keeps every skill in the HTML, one area visible at a time', () => {
+    const { container } = render(<Skills />)
+    // Search engines see the full list; inactive panels are only hidden.
+    for (const { skills } of skillGroups)
+      for (const { name } of skills)
+        expect(container.textContent).toContain(name)
+    const panels = container.querySelectorAll<HTMLElement>('[role="tabpanel"]')
+    expect(panels).toHaveLength(skillGroups.length)
+    expect([...panels].filter((panel) => !panel.hidden)).toHaveLength(1)
+  })
+
+  it('switches areas by click and by arrow key', async () => {
+    const user = userEvent.setup()
+    render(<Skills />)
+    const [first, second] = skillGroups
+    await user.click(screen.getByRole('tab', { name: second.name }))
+    expect(
+      screen
+        .getByRole('tab', { name: second.name })
+        .getAttribute('aria-selected'),
+    ).toBe('true')
+    expect(
+      within(screen.getByRole('tabpanel')).getByText(second.skills[0].name),
+    ).toBeTruthy()
+    await user.keyboard('{ArrowLeft}')
+    expect(document.activeElement?.textContent).toBe(first.name)
+    expect(
+      within(screen.getByRole('tabpanel')).getByText(first.skills[0].name),
+    ).toBeTruthy()
+  })
+})
+
+describe('About', () => {
+  it('answers the featured FAQs and links to the rest', () => {
+    render(<About />)
+    for (const { question } of featuredFaqs)
+      expect(screen.getByText(question)).toBeTruthy()
+    expect(
+      screen
+        .getByRole('link', { name: /See all questions/ })
+        .getAttribute('href'),
+    ).toBe('/faq/')
+  })
 })
 
 // Keep the real module (for EmailTimeoutError) but never send real email.
@@ -281,8 +311,8 @@ describe('SkyControls', () => {
 })
 
 describe('Navbar links', () => {
-  it('offers the resume as a download and marks the current page', () => {
-    render(<Navbar currentPage="/case-studies/" />)
+  it('offers the resume as a download and walks the home page in order', () => {
+    render(<Navbar />)
     // One in the pill, one in the phone menu; CSS shows exactly one of them.
     for (const resume of screen.getAllByRole('link', { name: /Resume/ })) {
       expect(resume.getAttribute('href')).toBe(resumeUrl)
@@ -290,8 +320,23 @@ describe('Navbar links', () => {
     }
     expect(
       screen
-        .getByRole('link', { name: 'Case studies' })
-        .getAttribute('aria-current'),
+        .getByRole('link', { name: "Problems I've solved" })
+        .getAttribute('href'),
+    ).toBe('/#work')
+    // Case studies and FAQ live in their sections and the footer, not the nav.
+    expect(screen.queryByRole('link', { name: 'Case studies' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'FAQ' })).toBeNull()
+  })
+})
+
+describe('Footer links', () => {
+  it('links the case studies and FAQ and marks the current page', () => {
+    render(<Footer currentPage="/faq/" />)
+    expect(
+      screen.getByRole('link', { name: 'Case studies' }).getAttribute('href'),
+    ).toBe('/case-studies/')
+    expect(
+      screen.getByRole('link', { name: 'FAQ' }).getAttribute('aria-current'),
     ).toBe('page')
   })
 })
@@ -310,7 +355,7 @@ describe('Navbar sky controls', () => {
         }}
       />,
     )
-    const button = screen.getByRole('button', { name: /Star field/ })
+    const button = screen.getByRole('button', { name: /Background stars/ })
     await user.click(button)
     expect(button.getAttribute('aria-expanded')).toBe('true')
     expect(screen.getByRole('slider', { name: 'Star brightness' })).toBeTruthy()
@@ -318,6 +363,41 @@ describe('Navbar sky controls', () => {
     await user.keyboard('{Escape}')
     expect(button.getAttribute('aria-expanded')).toBe('false')
     expect(document.activeElement).toBe(button)
+  })
+})
+
+describe('SkyHint', () => {
+  beforeEach(() => {
+    sessionStorage.clear()
+    vi.useFakeTimers()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('shows once per visit, then not again on later pages', () => {
+    const { unmount } = render(<SkyHint panelOpen={false} />)
+    expect(screen.queryByRole('status')).toBeNull()
+    act(() => vi.advanceTimersByTime(1500))
+    expect(screen.getByRole('status').textContent).toContain(
+      'To turn off the background stars, click here.',
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss tip' }))
+    expect(screen.queryByRole('status')).toBeNull()
+    unmount()
+
+    render(<SkyHint panelOpen={false} />)
+    act(() => vi.advanceTimersByTime(1500))
+    expect(screen.queryByRole('status')).toBeNull()
+  })
+
+  it('retires when the star panel is opened', () => {
+    const { rerender } = render(<SkyHint panelOpen={false} />)
+    act(() => vi.advanceTimersByTime(1500))
+    expect(screen.getByRole('status')).toBeTruthy()
+    rerender(<SkyHint panelOpen />)
+    expect(screen.queryByRole('status')).toBeNull()
+    expect(sessionStorage.getItem('sky-hint-seen')).toBe('true')
   })
 })
 

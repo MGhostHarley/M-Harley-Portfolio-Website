@@ -33,12 +33,15 @@
   --color-accent-hover: #9ae4fc;
   --color-coral: #ff9478; /* Marks AI work only. */
   --color-gold: #f7ce70;
+  --color-star: #ffe680; /* The nav's star button and its glow. */
+  --color-star-glow: rgb(255 230 128 / 75%);
   --color-live: #5ee6a8;
   --color-ink: #080b1c;
   --color-dialog: #1a1c20;
   --color-error: #ffb3c7;
 
-  --container-page: 1120px;
+  /* Grows past 1120px on big monitors, so content isn't marooned in the middle. */
+  --container-page: clamp(70rem, 62vw, 100rem);
 }
 
 @utility bg-brush {
@@ -53,6 +56,68 @@
     width: min(100% - 3rem, var(--container-page));
   }
 }
+
+/*
+ * One screen below the sticky nav. --hdr is the nav's height: set per
+ * breakpoint here, then kept exact by the nav itself (it can wrap when text is
+ * enlarged). svh, so phone toolbars never push content off the bottom.
+ */
+@utility screen-height {
+  min-height: calc(100vh - var(--hdr));
+  min-height: calc(100svh - var(--hdr));
+}
+/*
+ * Exactly one screen below the nav, content centered, so a nav link never shows
+ * a sliver of the next section. Padding scales with the screen's height;
+ * a page can set --fill-pad to change it.
+ */
+@utility screen-fill {
+  min-height: calc(100vh - var(--hdr));
+  min-height: calc(100svh - var(--hdr));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: var(--fill-pad, clamp(1.25rem, 5vh, 5rem));
+}
+/* The last screen of a page shares the screen with the footer (--ftr). */
+@utility screen-fill-last {
+  min-height: calc(100vh - var(--hdr) - var(--ftr));
+  min-height: calc(100svh - var(--hdr) - var(--ftr));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: var(--fill-pad, clamp(1.25rem, 5vh, 5rem));
+}
+
+/*
+ * A horizontal row that snaps card by card. --per cards fill the row exactly
+ * (set per breakpoint by CardRow), so a partial card never shows. The padding
+ * leaves room for focus rings, which overflow would otherwise clip.
+ */
+@utility card-row {
+  display: flex;
+  gap: var(--gap);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 0.5rem;
+  scrollbar-width: none;
+  margin: -0.5rem;
+  padding: 0.5rem;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  & > * {
+    flex: 0 0 calc((100% - (var(--per) - 1) * var(--gap)) / var(--per));
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+}
+
+/* Short screens (small phones, landscape tablets) drop non-essential extras. */
+@custom-variant short (@media (max-height: 45rem));
+/* Laptop-height screens (768px and below) trim small details too. */
+@custom-variant compact (@media (max-height: 50rem));
 
 /* Uppercase label; only the hidden Projects section still uses one. */
 @utility eyebrow {
@@ -95,6 +160,14 @@
   }
 }
 
+/* The first-visit star hint, dropping in under the star button. */
+@keyframes hint-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
 /* The photo carousel's active dot, filling over each photo's interval. */
 @keyframes dot-fill {
   from {
@@ -104,9 +177,18 @@
 
 /* Site-wide element defaults. Everything else is utilities in the components. */
 @layer base {
+  :root {
+    --ftr: 7rem; /* Footer height; the footer keeps it exact. */
+    --hdr: 4rem;
+    @media (width >= 48rem) {
+      --hdr: 4.25rem;
+    }
+  }
   html {
     color-scheme: dark;
-    scroll-behavior: smooth; /* Anchors set their own scroll-mt-* offsets. */
+    scroll-behavior: smooth;
+    /* Anchors land just below the sticky nav. */
+    scroll-padding-top: var(--hdr);
     -webkit-font-smoothing: antialiased;
     /* Browser-drawn surfaces use the palette too. */
     accent-color: var(--color-accent);

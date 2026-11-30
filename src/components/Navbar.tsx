@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { navLinks, resumeUrl } from '../data/profile'
 import useActiveSection from '../hooks/useActiveSection'
 import { CloseIcon, DownloadIcon, MenuIcon, StarIcon } from './icons'
+import SkyHint from './SkyHint'
 import SkyControls, { type SkyControlsProps } from './SkyControls'
 
 const sectionIds = navLinks.flatMap((link) => link.sectionId ?? [])
@@ -27,6 +28,23 @@ export default function Navbar({ currentPage, sky }: NavbarProps) {
   const skyPanelId = useId()
   const close = () => setOpen(null)
   const toggle = (panel: Panel) => setOpen(open === panel ? null : panel)
+
+  // Sections fill the screen below the nav, so keep --hdr equal to its real
+  // height, which grows if the pill wraps to a second row.
+  useEffect(() => {
+    const nav = navRef.current
+    if (!nav || typeof ResizeObserver === 'undefined') return
+    const root = document.documentElement
+    const observer = new ResizeObserver(([entry]) => {
+      const height = entry.borderBoxSize[0]?.blockSize ?? nav.offsetHeight
+      root.style.setProperty('--hdr', `${height}px`)
+    })
+    observer.observe(nav)
+    return () => {
+      observer.disconnect()
+      root.style.removeProperty('--hdr')
+    }
+  }, [])
 
   // Close the menu or sky panel on Escape or on a click outside the navigation.
   useEffect(() => {
@@ -62,23 +80,29 @@ export default function Navbar({ currentPage, sky }: NavbarProps) {
     <nav
       ref={navRef}
       aria-label="Main navigation"
-      className="sticky top-0 z-20 pt-3 [view-transition-name:site-nav]"
+      className="sticky top-0 z-20 pt-2 [view-transition-name:site-nav] md:pt-3"
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) close()
       }}
     >
       {/* A floating pill over the star field. It wraps to a second row
           instead of overflowing when text is enlarged. */}
-      <div className="relative page flex min-h-14 flex-wrap items-center gap-x-1 gap-y-1 rounded-[28px] border border-line bg-night/95 py-1 pr-1.5 pl-4 backdrop-blur-md sm:gap-x-2 sm:pl-5 lg:gap-x-4">
+      <div className="relative page flex min-h-14 flex-wrap items-center gap-x-1 gap-y-1 rounded-[28px] border border-line bg-night/95 py-1 pr-1.5 pl-1.5 backdrop-blur-md sm:gap-x-2 lg:gap-x-4">
         <a
           href="/"
-          className="mr-auto inline-flex min-h-11 shrink-0 items-center font-serif text-xl font-bold"
+          aria-label="Em Harley, home"
+          className="mr-auto inline-flex min-h-11 shrink-0 items-center"
           onClick={close}
         >
-          {/* Wrapped so the flex link doesn't drop the space between words. */}
-          <span>
-            Em <span className="text-muted">Harley</span>
-          </span>
+          {/* The favicon as a borderless circle, mirroring the round menu button
+              at the pill's other end. */}
+          <img
+            src="/mark.svg"
+            alt=""
+            width="64"
+            height="64"
+            className="size-11"
+          />
         </a>
         {/* Below lg the list is a dropdown under the menu button. */}
         <ul
@@ -118,19 +142,28 @@ export default function Navbar({ currentPage, sky }: NavbarProps) {
           <DownloadIcon />
         </a>
         {sky && (
-          <div className="relative">
+          <div className="group/sky relative">
             <button
               ref={skyButtonRef}
               type="button"
-              className="grid size-11 place-items-center rounded-full text-muted hover:text-accent aria-expanded:bg-accent/10 aria-expanded:text-accent"
+              className="peer grid size-11 place-items-center rounded-full text-muted hover:text-accent aria-expanded:bg-accent/10 aria-expanded:text-accent"
               aria-expanded={open === 'sky'}
               aria-controls={skyPanelId}
-              aria-label="Star field: brightness and pause"
-              title="Star field"
+              aria-label="Background stars: brightness and pause"
               onClick={() => toggle('sky')}
             >
-              <StarIcon className="size-5" />
+              {/* A soft yellow glow, so the control reads as the stars' own. */}
+              <StarIcon className="size-5 text-star drop-shadow-[0_0_6px_var(--color-star-glow)]" />
             </button>
+            {/* Tooltip on hover and keyboard focus; the button's label already
+                says it, so screen readers skip this copy. */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-full right-0 z-30 mt-2 rounded-lg border border-line bg-night px-2.5 py-1.5 text-xs whitespace-nowrap text-snow opacity-0 transition-opacity peer-hover:opacity-100 peer-focus-visible:opacity-100 peer-aria-expanded:hidden"
+            >
+              Background stars
+            </span>
+            <SkyHint panelOpen={open === 'sky'} />
             <div
               id={skyPanelId}
               className={`${open === 'sky' ? 'block' : 'hidden'} ${panelStyles}`}

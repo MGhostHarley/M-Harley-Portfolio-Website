@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { headingStyles, sectionBandStyles, type SectionSpacing } from './styles'
+import { headingGapStyles, headingStyles, sectionBandStyles } from './styles'
 
 interface SectionProps {
   id: string
@@ -8,28 +8,24 @@ interface SectionProps {
   title: string
   /** Short text shown opposite the heading on wide screens. */
   aside?: ReactNode
-  /** Vertical breathing room; vary it so sections don't all share one rhythm. */
-  spacing?: SectionSpacing
   children: ReactNode
 }
 
+/** One screen of the home page: a heading, then its content. */
 export default function Section({
   id,
   eyebrow,
   title,
   aside,
-  spacing,
   children,
 }: SectionProps) {
   const headingId = `${id}-heading`
   return (
-    <section
-      id={id}
-      aria-labelledby={headingId}
-      className={sectionBandStyles(spacing)}
-    >
+    <section id={id} aria-labelledby={headingId} className={sectionBandStyles}>
       <div className="page">
-        <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
+        <div
+          className={`${headingGapStyles} flex flex-wrap items-end justify-between gap-x-6 gap-y-2`}
+        >
           <div>
             {eyebrow && (
               <p className="mb-4 eyebrow text-sm md:text-base">{eyebrow}</p>

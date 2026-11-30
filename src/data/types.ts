@@ -65,6 +65,8 @@ export interface Metric {
 export interface Faq {
   question: string
   answer: string
+  /** Also shown in the About section on the home page. */
+  featured?: boolean
 }
 
 export interface FaqGroup {
@@ -82,6 +84,8 @@ export interface Skill {
 
 export interface SkillGroup {
   name: string
+  /** Fits a phone-width tab; the full name stays for wider screens and screen readers. */
+  shortName?: string
   skills: Skill[]
 }
 

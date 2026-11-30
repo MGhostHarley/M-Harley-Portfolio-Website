@@ -1,38 +1,42 @@
 import Section from './Section'
-import AiInProduction from './AiInProduction'
+import CardRow from './CardRow'
+import Skills from './Skills'
+// import AiInProduction from './AiInProduction'
 import { experiences } from '../data/experience'
 import { resumeUrl } from '../data/profile'
-import { textLinkStyles } from './styles'
+import { panelStyles, textLinkStyles } from './styles'
 
+/** One screen: every role, newest first, then the tools behind them. */
 export default function Experience() {
   return (
     <Section
       id="experience"
       title="Ten years in production"
-      spacing="tight"
       aside={
-        <>
+        // Phones keep the resume in the nav menu instead.
+        <span className="max-md:hidden">
           Full details in my{' '}
           <a className={textLinkStyles} href={resumeUrl} download>
             resume
           </a>
           .
-        </>
+        </span>
       }
     >
-      <ol className="border-t border-line">
+      <CardRow label="Roles, newest first" itemName="role">
         {experiences.map(
           ({ id, company, logo, title, date, summary }, index) => (
-            <li
+            <article
               key={id}
-              className="grid gap-2 border-b border-line py-7 md:grid-cols-[17rem_minmax(0,1fr)_minmax(0,1.3fr)] md:items-start md:gap-8"
+              aria-labelledby={`${id}-role`}
+              className={`${panelStyles} flex w-full flex-col p-[clamp(1.25rem,3vh,1.75rem)]`}
             >
               <p
-                className={`font-mono text-[0.95rem] md:pt-0.5 ${index === 0 ? 'text-live' : 'text-muted'}`}
+                className={`font-mono text-sm ${index === 0 ? 'text-live' : 'text-muted'}`}
               >
                 {date}
               </p>
-              <div className="flex items-start gap-3">
+              <div className="mt-[clamp(0.75rem,2.5vh,1.25rem)] flex items-start gap-3">
                 {/* Decorative: the company name sits right beside it. */}
                 <img
                   src={logo}
@@ -41,19 +45,25 @@ export default function Experience() {
                   height="96"
                   loading="lazy"
                   decoding="async"
-                  className="mt-0.5 size-7 shrink-0 rounded-md border border-line"
+                  className="mt-0.5 size-8 shrink-0 rounded-md border border-line"
                 />
                 <div>
-                  <h3 className="text-lg font-semibold">{company}</h3>
+                  <h3 id={`${id}-role`} className="text-lg font-semibold">
+                    {company}
+                  </h3>
                   <p className="text-muted">{title}</p>
                 </div>
               </div>
-              <p className="text-[1.02rem] text-body md:pt-0.5">{summary}</p>
-            </li>
+              <p className="mt-[clamp(0.75rem,2.5vh,1.25rem)] border-t border-line pt-[clamp(0.75rem,2.5vh,1.25rem)] text-body max-md:hidden">
+                {summary}
+              </p>
+            </article>
           ),
         )}
-      </ol>
-      <AiInProduction />
+      </CardRow>
+      {/* Hidden while the AI work is reworked. */}
+      {/* <AiInProduction /> */}
+      <Skills />
     </Section>
   )
 }

@@ -89,7 +89,7 @@ export default function Layout({ currentPage, children }: LayoutProps) {
       >
         <ContactDialog>{children}</ContactDialog>
       </main>
-      <Footer />
+      <Footer currentPage={currentPage} />
     </MotionContext>
   )
 }
