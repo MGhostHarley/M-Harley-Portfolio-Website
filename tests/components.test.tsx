@@ -368,14 +368,14 @@ describe('Navbar sky controls', () => {
 
 describe('SkyHint', () => {
   beforeEach(() => {
-    localStorage.clear()
+    sessionStorage.clear()
     vi.useFakeTimers()
   })
   afterEach(() => {
     vi.useRealTimers()
   })
 
-  it('shows once to a first-time visitor, then never again', () => {
+  it('shows once per visit, then not again on later pages', () => {
     const { unmount } = render(<SkyHint panelOpen={false} />)
     expect(screen.queryByRole('status')).toBeNull()
     act(() => vi.advanceTimersByTime(1500))
@@ -397,7 +397,7 @@ describe('SkyHint', () => {
     expect(screen.getByRole('status')).toBeTruthy()
     rerender(<SkyHint panelOpen />)
     expect(screen.queryByRole('status')).toBeNull()
-    expect(localStorage.getItem('sky-hint-seen')).toBe('true')
+    expect(sessionStorage.getItem('sky-hint-seen')).toBe('true')
   })
 })
 

@@ -29,7 +29,8 @@ function Diagram({ rows }: { rows: CaseStudyData['diagram'] }) {
   const rowsId = useId()
   return (
     <figure
-      className={`${panelStyles} p-[clamp(0.75rem,2vh,1.25rem)] max-md:p-3.5`}
+      // Grows to match the panel beside it; the rows stay centered in it.
+      className={`${panelStyles} p-[clamp(0.75rem,2vh,1.25rem)] max-md:p-3.5 md:flex md:flex-1 md:flex-col`}
     >
       <figcaption className="flex items-center justify-between gap-3 text-sm font-semibold text-muted md:mb-[clamp(0.5rem,1.5vh,0.9rem)]">
         Architecture, simplified
@@ -45,7 +46,7 @@ function Diagram({ rows }: { rows: CaseStudyData['diagram'] }) {
       </figcaption>
       <div
         id={rowsId}
-        className={`grid gap-[clamp(0.5rem,1.5vh,0.9rem)] max-md:mt-2.5 ${open ? '' : 'max-md:hidden'}`}
+        className={`grid gap-[clamp(0.5rem,1.5vh,0.9rem)] max-md:mt-2.5 md:flex-1 md:content-center ${open ? '' : 'max-md:hidden'}`}
       >
         {rows.map(({ label, nodes }) => (
           <div key={label ?? nodes[0].title}>
@@ -141,7 +142,7 @@ function Steps(study: CaseStudyData) {
             <h3 className="font-semibold text-snow max-md:sr-only md:mr-1.5 md:inline">
               {label}
             </h3>
-            <p className="max-w-[40em] text-[length:clamp(0.95rem,min(1.2vw,2.1vh),1.05rem)] leading-relaxed text-body md:inline">
+            <p className="max-w-[40em] text-[length:clamp(0.95rem,min(1.2vw,2.1vh),1.05rem)] leading-relaxed text-body md:inline compact:leading-normal">
               {study[key]}
             </p>
           </div>
@@ -209,10 +210,11 @@ export default function CaseStudy(study: CaseStudyData) {
       {/* The story and stack on the left; how it was built on the right. Phones
           drop the stack (and, when short, the key decision) to fit one screen. */}
       <div className="grid gap-x-10 gap-y-[clamp(0.9rem,2.5vh,1.5rem)] md:grid-cols-2">
-        <div className="grid content-start gap-[clamp(0.75rem,2.2vh,1.25rem)]">
+        {/* Wider screens: a panel matching the diagram's, chips on its floor. */}
+        <div className="flex flex-col gap-[clamp(0.75rem,2.2vh,1.25rem)] md:rounded-2xl md:border md:border-line md:bg-surface md:p-[clamp(0.75rem,2vh,1.25rem)]">
           <Steps {...study} />
           <ul
-            className="flex flex-wrap gap-1.5 max-md:hidden"
+            className="mt-auto flex flex-wrap gap-1.5 max-md:hidden"
             aria-label="Technologies"
           >
             {stack.map((technology) => (
@@ -222,15 +224,16 @@ export default function CaseStudy(study: CaseStudyData) {
             ))}
           </ul>
         </div>
-        <div className="grid content-start gap-[clamp(0.6rem,2vh,1rem)]">
+        <div className="flex flex-col gap-[clamp(0.6rem,2vh,1rem)]">
           <Diagram rows={diagram} />
           <div className="rounded-2xl border border-gold/40 bg-gold/5 px-4 py-[clamp(0.6rem,1.8vh,1rem)] max-md:short:hidden">
-            <h3 className="text-[0.95rem] font-semibold text-snow">
+            <h3 className="text-[0.95rem] font-semibold text-pretty text-snow">
               <span className="text-gold">Key decision:</span>{' '}
               {keyDecision.title}
             </h3>
-            {/* Phones keep the headline; the reasoning is for wider screens. */}
-            <p className="mt-1 text-sm text-body max-md:hidden compact:line-clamp-2">
+            {/* The reasoning needs room: phones and laptop-height screens keep
+                just the headline rather than a clipped paragraph. */}
+            <p className="mt-1 text-sm text-body max-md:hidden compact:hidden">
               {keyDecision.detail}
             </p>
           </div>

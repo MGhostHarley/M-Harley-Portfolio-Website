@@ -152,7 +152,8 @@ export default function Navbar({ currentPage, sky }: NavbarProps) {
               aria-label="Background stars: brightness and pause"
               onClick={() => toggle('sky')}
             >
-              <StarIcon className="size-5" />
+              {/* A soft yellow glow, so the control reads as the stars' own. */}
+              <StarIcon className="size-5 text-star drop-shadow-[0_0_6px_var(--color-star-glow)]" />
             </button>
             {/* Tooltip on hover and keyboard focus; the button's label already
                 says it, so screen readers skip this copy. */}

@@ -1,13 +1,13 @@
 import { ContactButton } from './ContactDialog'
 import SocialLinks from './SocialLinks'
-import { headingStyles, sectionBandStyles, textLinkStyles } from './styles'
+import { headingStyles, lastSectionBandStyles, textLinkStyles } from './styles'
 
 export default function Contact() {
   return (
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className={sectionBandStyles}
+      className={lastSectionBandStyles}
     >
       <div className="page grid items-center gap-[clamp(1.5rem,4vh,2.5rem)] rounded-3xl border border-line bg-surface p-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] md:p-[clamp(2rem,6vh,3.5rem)]">
         <div>
@@ -28,7 +28,8 @@ export default function Contact() {
         </div>
         <div className="flex flex-col items-start gap-6 md:items-end">
           <ContactButton />
-          <SocialLinks />
+          {/* Short screens: already in the hero, so make room for the footer. */}
+          <SocialLinks className="short:hidden" />
         </div>
       </div>
     </section>

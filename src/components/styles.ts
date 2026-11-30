@@ -10,12 +10,17 @@ export const buttonStyles = {
   text: 'inline-flex min-h-11 items-center gap-1 text-accent underline underline-offset-4 hover:text-snow',
 }
 
+const bandStyles =
+  'border-t border-line bg-[linear-gradient(to_bottom,var(--color-band),transparent_240px)]'
+
 /**
- * Full-width band that fits one screen below the nav (without stretching to
- * fill it), with a top rule and a soft glow so every section has a clear start.
+ * Full-width band exactly one screen tall below the nav, with a top rule and a
+ * soft glow so every section has a clear start.
  */
-export const sectionBandStyles =
-  'screen-fit border-t border-line bg-[linear-gradient(to_bottom,var(--color-band),transparent_240px)]'
+export const sectionBandStyles = `screen-fill ${bandStyles}`
+
+/** The page's last band: one screen together with the footer under it. */
+export const lastSectionBandStyles = `screen-fill-last ${bandStyles}`
 
 /** Section heading type, shared by pages that build their own header. */
 export const headingStyles =

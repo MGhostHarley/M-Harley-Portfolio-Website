@@ -33,6 +33,8 @@
   --color-accent-hover: #9ae4fc;
   --color-coral: #ff9478; /* Marks AI work only. */
   --color-gold: #f7ce70;
+  --color-star: #ffe680; /* The nav's star button and its glow. */
+  --color-star-glow: rgb(255 230 128 / 75%);
   --color-live: #5ee6a8;
   --color-ink: #080b1c;
   --color-dialog: #1a1c20;
@@ -65,11 +67,26 @@
   min-height: calc(100svh - var(--hdr));
 }
 /*
- * A section that fits one screen without being stretched to fill it, so sparse
- * sections don't leave dead space. Padding scales with the screen's height.
+ * Exactly one screen below the nav, content centered, so a nav link never shows
+ * a sliver of the next section. Padding scales with the screen's height;
+ * a page can set --fill-pad to change it.
  */
-@utility screen-fit {
-  padding-block: clamp(1.25rem, 5vh, 5rem);
+@utility screen-fill {
+  min-height: calc(100vh - var(--hdr));
+  min-height: calc(100svh - var(--hdr));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: var(--fill-pad, clamp(1.25rem, 5vh, 5rem));
+}
+/* The last screen of a page shares the screen with the footer (--ftr). */
+@utility screen-fill-last {
+  min-height: calc(100vh - var(--hdr) - var(--ftr));
+  min-height: calc(100svh - var(--hdr) - var(--ftr));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: var(--fill-pad, clamp(1.25rem, 5vh, 5rem));
 }
 
 /*
@@ -161,6 +178,7 @@
 /* Site-wide element defaults. Everything else is utilities in the components. */
 @layer base {
   :root {
+    --ftr: 7rem; /* Footer height; the footer keeps it exact. */
     --hdr: 4rem;
     @media (width >= 48rem) {
       --hdr: 4.25rem;

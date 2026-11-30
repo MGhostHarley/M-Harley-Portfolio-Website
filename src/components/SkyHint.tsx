@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react'
 import { CloseIcon } from './icons'
 
+// Per visit: sessionStorage clears when the tab closes, so every new visit
+// gets the hint once, but moving between pages doesn't repeat it.
 const STORAGE_KEY = 'sky-hint-seen'
 const SHOW_AFTER_MS = 1200
 const HIDE_AFTER_MS = 10_000
 
 function seen() {
   try {
-    return localStorage.getItem(STORAGE_KEY) === 'true'
+    return sessionStorage.getItem(STORAGE_KEY) === 'true'
   } catch {
     // Storage blocked: show it, but only for this page view.
     return false
@@ -16,9 +18,9 @@ function seen() {
 
 function remember() {
   try {
-    localStorage.setItem(STORAGE_KEY, 'true')
+    sessionStorage.setItem(STORAGE_KEY, 'true')
   } catch {
-    // Nothing to do; it simply shows again next visit.
+    // Nothing to do; it simply shows again on the next page.
   }
 }
 
@@ -30,7 +32,7 @@ interface SkyHintProps {
 /**
  * A one-time bubble under the star button for first-time visitors. Not a
  * dialog: it never takes focus, and it goes away on ×, Escape, opening the
- * panel, or after a few seconds. Once dismissed it never shows again.
+ * panel, or after a few seconds. It shows once per visit.
  */
 export default function SkyHint({ panelOpen }: SkyHintProps) {
   const [visible, setVisible] = useState(false)

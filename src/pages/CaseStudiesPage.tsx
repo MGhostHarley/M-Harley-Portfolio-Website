@@ -28,7 +28,8 @@ function DeeperPrompt({ className = '' }: { className?: string }) {
 export default function CaseStudiesPage() {
   return (
     <Layout currentPage="/case-studies/">
-      <div className="page py-[clamp(1rem,3.5vh,2.5rem)]">
+      {/* Exactly one screen below the nav; the footer waits below it. */}
+      <div className="page screen-fill [--fill-pad:clamp(1rem,3vh,3rem)]">
         <header className="mb-[clamp(0.75rem,2.5vh,1.5rem)] flex flex-wrap items-end justify-between gap-x-10 gap-y-1">
           <div>
             <h1 className="font-serif text-[length:clamp(1.75rem,min(3.6vw,5.5vh),2.75rem)] leading-[1.1] font-bold">
