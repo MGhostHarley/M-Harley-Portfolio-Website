@@ -23,11 +23,13 @@ interface CardRowProps {
   perView?: keyof typeof perViewStyles
   /**
    * "counter" shows "1–3 / 7" under the row. "dots" shows one dot per item,
-   * lit for the one in view, above and below the row (for tall slides).
+   * lit for the one in view, with the arrows, above the row.
    */
   indicator?: 'counter' | 'dots'
   /** Per-item names for the dots, e.g. each case study's title. */
   itemLabels?: string[]
+  /** With dots: shown between the dots and the arrows (e.g. a short prompt). */
+  controlsExtra?: ReactNode
   /** Called with the first item in view whenever it changes. */
   onChange?: (index: number) => void
   className?: string
@@ -48,6 +50,7 @@ export default function CardRow({
   indicator = 'counter',
   itemLabels,
   onChange,
+  controlsExtra,
   className = '',
   children,
 }: CardRowProps) {
@@ -107,6 +110,19 @@ export default function CardRow({
     }
   }, [measure])
 
+  // With dots (one tall slide at a time), the row takes the height of the
+  // slide in view, so a short study isn't padded out to the tallest one.
+  const [rowHeight, setRowHeight] = useState<number>()
+  useEffect(() => {
+    if (indicator !== 'dots' || typeof ResizeObserver === 'undefined') return
+    const item = listRef.current?.children[view.first] as
+      HTMLElement | undefined
+    if (!item) return
+    const observer = new ResizeObserver(() => setRowHeight(item.offsetHeight))
+    observer.observe(item)
+    return () => observer.disconnect()
+  }, [indicator, view.first])
+
   // Scroll behavior comes from CSS, so reduced motion jumps instead of gliding.
   const go = (index: number) => {
     listRef.current?.scrollTo({ left: index * step() })
@@ -146,7 +162,13 @@ export default function CardRow({
   const dots = (
     <div className="flex items-center justify-between gap-3">
       {arrows}
-      <ol className="-order-1 mr-auto flex" aria-label={`${label}: pick one`}>
+      {controlsExtra && (
+        <div className="-order-1 mr-auto min-w-0">{controlsExtra}</div>
+      )}
+      <ol
+        className={`-order-2 flex ${controlsExtra ? '' : 'mr-auto'}`}
+        aria-label={`${label}: pick one`}
+      >
         {Array.from({ length: positions }, (_, index) => {
           const active = index === first
           return (
@@ -183,31 +205,31 @@ export default function CardRow({
         // it (WCAG 2.1.1); not every row has a link or button inside.
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={overflowing ? 0 : undefined}
-        className={`card-row [--gap:1rem] motion-safe:scroll-smooth md:[--gap:1.25rem] ${perViewStyles[perView]}`}
+        className={`card-row [--gap:1rem] motion-safe:scroll-smooth md:[--gap:1.25rem] ${perViewStyles[perView]} ${indicator === 'dots' ? 'items-start' : ''}`}
+        style={
+          rowHeight === undefined
+            ? undefined
+            : // The row's own padding is 0.5rem top and bottom.
+              { height: `calc(${rowHeight}px + 1rem)`, overflowY: 'hidden' }
+        }
       >
         {Children.map(children, (child) => (
           <li className="flex">{child}</li>
         ))}
       </ul>
-      {overflowing && (
-        <div className="mt-[clamp(0.75rem,2vh,1.25rem)]">
-          {indicator === 'dots' ? (
-            dots
-          ) : (
-            <div className="flex items-center justify-end gap-3">
-              <p
-                className="mr-auto font-mono text-sm text-muted"
-                aria-live="polite"
-              >
-                <span className="sr-only">{label}: showing </span>
-                {shown === 1 ? first + 1 : `${first + 1}–${last}`}
-                <span aria-hidden="true"> / </span>
-                <span className="sr-only"> of </span>
-                {total}
-              </p>
-              {arrows}
-            </div>
-          )}
+      {overflowing && indicator === 'counter' && (
+        <div className="mt-[clamp(0.75rem,2vh,1.25rem)] flex items-center justify-end gap-3">
+          <p
+            className="mr-auto font-mono text-sm text-muted"
+            aria-live="polite"
+          >
+            <span className="sr-only">{label}: showing </span>
+            {shown === 1 ? first + 1 : `${first + 1}–${last}`}
+            <span aria-hidden="true"> / </span>
+            <span className="sr-only"> of </span>
+            {total}
+          </p>
+          {arrows}
         </div>
       )}
     </div>

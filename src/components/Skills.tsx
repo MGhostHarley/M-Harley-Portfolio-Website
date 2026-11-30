@@ -46,10 +46,10 @@ export default function Skills() {
         <div
           role="tablist"
           aria-label="Skill areas"
-          // Phones: one row that scrolls sideways instead of wrapping.
-          className="flex gap-1 max-md:-mx-1 max-md:w-[calc(100%+0.5rem)] max-md:[scrollbar-width:none] max-md:overflow-x-auto max-md:px-1 md:flex-wrap"
+          // Phones: all four tabs spread across one row, no scrolling.
+          className="flex gap-1 max-md:w-full max-md:justify-between md:flex-wrap"
         >
-          {skillGroups.map(({ name }, index) => {
+          {skillGroups.map(({ name, shortName }, index) => {
             const selected = index === active
             return (
               <button
@@ -65,9 +65,18 @@ export default function Skills() {
                 tabIndex={selected ? 0 : -1}
                 onClick={() => setActive(index)}
                 onKeyDown={onKeyDown}
-                className="min-h-9 rounded-full border border-transparent px-3 text-sm whitespace-nowrap text-muted transition-colors hover:text-snow aria-selected:border-accent/40 aria-selected:bg-accent/10 aria-selected:text-accent"
+                className="min-h-9 rounded-full border border-transparent px-2 text-sm whitespace-nowrap text-muted transition-colors hover:text-snow aria-selected:border-accent/40 aria-selected:bg-accent/10 aria-selected:text-accent max-md:text-[0.8125rem] md:px-3"
               >
-                {name}
+                {shortName ? (
+                  <>
+                    <span className="md:hidden" aria-hidden="true">
+                      {shortName}
+                    </span>
+                    <span className="max-md:sr-only">{name}</span>
+                  </>
+                ) : (
+                  name
+                )}
               </button>
             )
           })}

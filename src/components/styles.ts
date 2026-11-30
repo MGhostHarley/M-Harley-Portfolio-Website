@@ -6,14 +6,16 @@ const buttonBase =
 export const buttonStyles = {
   primary: `${buttonBase} border-accent bg-accent text-ink hover:bg-accent-hover`,
   secondary: `${buttonBase} border-accent/35 text-snow hover:border-accent`,
+  /** Reads as an inline link, for a quiet secondary prompt. */
+  text: 'inline-flex min-h-11 items-center gap-1 text-accent underline underline-offset-4 hover:text-snow',
 }
 
 /**
- * Full-width band, one screen tall below the nav, with a top rule and a soft
- * glow so every section has a clear start. Content sits centered in it.
+ * Full-width band that fits one screen below the nav (without stretching to
+ * fill it), with a top rule and a soft glow so every section has a clear start.
  */
 export const sectionBandStyles =
-  'screen-fill border-t border-line bg-[linear-gradient(to_bottom,var(--color-band),transparent_240px)]'
+  'screen-fit border-t border-line bg-[linear-gradient(to_bottom,var(--color-band),transparent_240px)]'
 
 /** Section heading type, shared by pages that build their own header. */
 export const headingStyles =

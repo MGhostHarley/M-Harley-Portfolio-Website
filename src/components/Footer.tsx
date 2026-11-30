@@ -10,11 +10,12 @@ const links = [
 export default function Footer({ currentPage }: { currentPage?: string }) {
   return (
     <footer className="relative z-1 border-t border-line">
-      <div className="page flex flex-wrap items-center justify-between gap-4 py-10 text-sm text-faint">
+      {/* Phones: centered, copyright above the links. Wider: copyright left, links right. */}
+      <div className="page flex flex-col items-center gap-1 py-8 text-center text-sm text-faint md:flex-row md:justify-between md:gap-4 md:py-10 md:text-left">
         <p>
           © {new Date().getFullYear()} Em Harley · {profile.name}
         </p>
-        <ul className="flex flex-wrap gap-x-6 gap-y-2">
+        <ul className="flex flex-wrap justify-center gap-x-6">
           {links.map(({ title, href, download }) => (
             <li key={title}>
               <a

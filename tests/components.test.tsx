@@ -25,6 +25,7 @@ import Navbar from '../src/components/Navbar'
 import TechChip from '../src/components/TechChip'
 import About from '../src/components/About'
 import Skills from '../src/components/Skills'
+import SkyHint from '../src/components/SkyHint'
 import { featuredFaqs } from '../src/data/faqs'
 import { skillGroups } from '../src/data/skills'
 import { EmailTimeoutError, sendContactEmail } from '../src/utils/sendEmail'
@@ -354,7 +355,7 @@ describe('Navbar sky controls', () => {
         }}
       />,
     )
-    const button = screen.getByRole('button', { name: /Star field/ })
+    const button = screen.getByRole('button', { name: /Background stars/ })
     await user.click(button)
     expect(button.getAttribute('aria-expanded')).toBe('true')
     expect(screen.getByRole('slider', { name: 'Star brightness' })).toBeTruthy()
@@ -362,6 +363,41 @@ describe('Navbar sky controls', () => {
     await user.keyboard('{Escape}')
     expect(button.getAttribute('aria-expanded')).toBe('false')
     expect(document.activeElement).toBe(button)
+  })
+})
+
+describe('SkyHint', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    vi.useFakeTimers()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('shows once to a first-time visitor, then never again', () => {
+    const { unmount } = render(<SkyHint panelOpen={false} />)
+    expect(screen.queryByRole('status')).toBeNull()
+    act(() => vi.advanceTimersByTime(1500))
+    expect(screen.getByRole('status').textContent).toContain(
+      'To turn off the background stars, click here.',
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss tip' }))
+    expect(screen.queryByRole('status')).toBeNull()
+    unmount()
+
+    render(<SkyHint panelOpen={false} />)
+    act(() => vi.advanceTimersByTime(1500))
+    expect(screen.queryByRole('status')).toBeNull()
+  })
+
+  it('retires when the star panel is opened', () => {
+    const { rerender } = render(<SkyHint panelOpen={false} />)
+    act(() => vi.advanceTimersByTime(1500))
+    expect(screen.getByRole('status')).toBeTruthy()
+    rerender(<SkyHint panelOpen />)
+    expect(screen.queryByRole('status')).toBeNull()
+    expect(localStorage.getItem('sky-hint-seen')).toBe('true')
   })
 })
 

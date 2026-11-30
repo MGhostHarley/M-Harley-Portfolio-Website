@@ -84,6 +84,8 @@ export interface Skill {
 
 export interface SkillGroup {
   name: string
+  /** Fits a phone-width tab; the full name stays for wider screens and screen readers. */
+  shortName?: string
   skills: Skill[]
 }
 

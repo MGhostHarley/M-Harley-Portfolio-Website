@@ -43,6 +43,7 @@ export const skillGroups: SkillGroup[] = [
   },
   {
     name: 'Data & infrastructure',
+    shortName: 'Data',
     skills: [
       { name: 'Kafka', icon: siApachekafka },
       { name: 'AWS', badge: 'AWS' },

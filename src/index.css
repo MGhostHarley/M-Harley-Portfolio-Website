@@ -64,13 +64,12 @@
   min-height: calc(100vh - var(--hdr));
   min-height: calc(100svh - var(--hdr));
 }
-@utility screen-fill {
-  min-height: calc(100vh - var(--hdr));
-  min-height: calc(100svh - var(--hdr));
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding-block: clamp(1.25rem, 5vh, 4.5rem);
+/*
+ * A section that fits one screen without being stretched to fill it, so sparse
+ * sections don't leave dead space. Padding scales with the screen's height.
+ */
+@utility screen-fit {
+  padding-block: clamp(1.25rem, 5vh, 5rem);
 }
 
 /*
@@ -100,6 +99,8 @@
 
 /* Short screens (small phones, landscape tablets) drop non-essential extras. */
 @custom-variant short (@media (max-height: 45rem));
+/* Laptop-height screens (768px and below) trim small details too. */
+@custom-variant compact (@media (max-height: 50rem));
 
 /* Uppercase label; only the hidden Projects section still uses one. */
 @utility eyebrow {
@@ -139,6 +140,14 @@
 @media (prefers-reduced-motion: reduce) {
   @view-transition {
     navigation: none;
+  }
+}
+
+/* The first-visit star hint, dropping in under the star button. */
+@keyframes hint-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
   }
 }
 
