@@ -10,7 +10,7 @@ export const profile: Profile = {
   url: 'https://emharley.com',
   introduction:
     'I build production systems end to end: data platforms, backend services in Go and Python, and the React interfaces people use to run them. Ten years across healthcare, security, government, and consumer products.',
-  currentContext: 'Data systems for fusion hardware testing',
+  currentContext: 'Software for fusion',
   summary:
     'I have spent ten years shipping production systems end to end: TypeScript, React, and Next.js on the front, Go and Python on the back, deployed on AWS. Over the past few years I have focused on putting AI and LLMs into production, from customer-service triage to medical-document generation.',
   approach:
@@ -29,11 +29,14 @@ export const profile: Profile = {
 
 export const resumeUrl = '/Michael-Harley-Resume.pdf'
 
+/**
+ * The nav walks the home page in order. Case studies and FAQ are linked from
+ * the sections they extend (Problems I've solved, Contact) and the footer.
+ */
 export const navLinks: NavLink[] = [
-  { title: 'Case studies', href: '/case-studies/' },
+  { title: "Problems I've solved", href: '/#work', sectionId: 'work' },
   { title: 'Experience', href: '/#experience', sectionId: 'experience' },
   { title: 'About', href: '/#about', sectionId: 'about' },
-  { title: 'FAQ', href: '/faq/' },
   { title: 'Contact', href: '/#contact', sectionId: 'contact' },
 ]
 

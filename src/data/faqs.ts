@@ -17,6 +17,7 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         question: 'Where did you study?',
+        featured: true,
         answer:
           'American University in Washington, D.C., where I earned a B.S. in Computer Science in 2016.',
       },
@@ -27,6 +28,7 @@ export const faqGroups: FaqGroup[] = [
     faqs: [
       {
         question: 'What kind of engineering do you do?',
+        featured: true,
         answer:
           'Full-stack: React, Next.js, and TypeScript on the front end, Go and Python on the back end, deployed on AWS. Over the past few years I have focused on putting AI and LLMs into production.',
       },
@@ -42,6 +44,7 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         question: 'What has your AI work involved?',
+        featured: true,
         answer:
           'LLM triage in a customer-service queue that cut wait time from 7 minutes to 2, LLM-generated Medicare-compliant documents (more than 2 million), an ML redaction engine for medical documents, and sentiment analysis of 100,000+ public comments on government regulations.',
       },
@@ -63,3 +66,8 @@ export const faqGroups: FaqGroup[] = [
     ],
   },
 ]
+
+/** The questions also answered in the home page's About section. */
+export const featuredFaqs = faqGroups.flatMap(({ faqs }) =>
+  faqs.filter((faq) => faq.featured),
+)

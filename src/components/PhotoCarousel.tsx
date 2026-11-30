@@ -55,8 +55,11 @@ export default function PhotoCarousel() {
     setCurrent((index) => (index + direction + photos.length) % photos.length)
 
   return (
+    // Phones: the whole 4:5 photo above the name, taking the height the
+    // text leaves.
+    // Wider: beside the text, no taller than the screen allows.
     <figure
-      className="relative w-full max-w-52 justify-self-center md:max-w-none"
+      className="relative justify-self-center max-md:-order-1 md:w-full md:max-w-[min(100%,calc((100svh-var(--hdr)-13rem)*0.8))]"
       onPointerEnter={onPointer(true)}
       onPointerLeave={onPointer(false)}
       onFocus={() => setHeld(true)}
@@ -66,7 +69,7 @@ export default function PhotoCarousel() {
         type="button"
         onClick={openViewer}
         aria-label={`View ${photos[current].alt} full screen`}
-        className="relative block aspect-4/5 w-full cursor-zoom-in overflow-hidden rounded-[20px] border border-line"
+        className="relative block aspect-4/5 cursor-zoom-in overflow-hidden rounded-[20px] border border-line max-md:h-[clamp(9rem,calc(100svh-var(--hdr)-24rem),24rem)] md:w-full"
       >
         {photos.map(
           ({ src, alt }, index) =>
@@ -79,12 +82,12 @@ export default function PhotoCarousel() {
                 height="1000"
                 aria-hidden={index !== current}
                 fetchPriority={index === 0 ? 'high' : 'low'}
-                className={`absolute inset-0 size-full object-cover transition-opacity duration-1000 ${index === current ? 'opacity-100' : 'opacity-0'}`}
+                className={`absolute inset-0 size-full object-cover object-[center_30%] transition-opacity duration-1000 ${index === current ? 'opacity-100' : 'opacity-0'}`}
               />
             ),
         )}
       </button>
-      <figcaption className="mt-3 flex justify-center">
+      <figcaption className="mt-3 flex justify-center max-md:mt-0">
         {photos.map(({ alt }, index) => {
           const active = index === current
           return (
@@ -94,7 +97,7 @@ export default function PhotoCarousel() {
               onClick={() => setCurrent(index)}
               aria-label={`Show photo ${index + 1} of ${photos.length}`}
               aria-current={active}
-              className="grid size-11 place-items-center"
+              className="grid w-11 place-items-center max-md:h-7 md:h-11"
             >
               <span
                 className={`relative block h-1.5 overflow-hidden rounded-full ${active ? 'w-5 bg-accent/30' : 'w-1.5 bg-faint'}`}

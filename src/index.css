@@ -38,7 +38,8 @@
   --color-dialog: #1a1c20;
   --color-error: #ffb3c7;
 
-  --container-page: 1120px;
+  /* Grows past 1120px on big monitors, so content isn't marooned in the middle. */
+  --container-page: clamp(70rem, 62vw, 100rem);
 }
 
 @utility bg-brush {
@@ -53,6 +54,52 @@
     width: min(100% - 3rem, var(--container-page));
   }
 }
+
+/*
+ * One screen below the sticky nav. --hdr is the nav's height: set per
+ * breakpoint here, then kept exact by the nav itself (it can wrap when text is
+ * enlarged). svh, so phone toolbars never push content off the bottom.
+ */
+@utility screen-height {
+  min-height: calc(100vh - var(--hdr));
+  min-height: calc(100svh - var(--hdr));
+}
+@utility screen-fill {
+  min-height: calc(100vh - var(--hdr));
+  min-height: calc(100svh - var(--hdr));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: clamp(1.25rem, 5vh, 4.5rem);
+}
+
+/*
+ * A horizontal row that snaps card by card. --per cards fill the row exactly
+ * (set per breakpoint by CardRow), so a partial card never shows. The padding
+ * leaves room for focus rings, which overflow would otherwise clip.
+ */
+@utility card-row {
+  display: flex;
+  gap: var(--gap);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 0.5rem;
+  scrollbar-width: none;
+  margin: -0.5rem;
+  padding: 0.5rem;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  & > * {
+    flex: 0 0 calc((100% - (var(--per) - 1) * var(--gap)) / var(--per));
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+}
+
+/* Short screens (small phones, landscape tablets) drop non-essential extras. */
+@custom-variant short (@media (max-height: 45rem));
 
 /* Uppercase label; only the hidden Projects section still uses one. */
 @utility eyebrow {
@@ -104,9 +151,17 @@
 
 /* Site-wide element defaults. Everything else is utilities in the components. */
 @layer base {
+  :root {
+    --hdr: 4rem;
+    @media (width >= 48rem) {
+      --hdr: 4.25rem;
+    }
+  }
   html {
     color-scheme: dark;
-    scroll-behavior: smooth; /* Anchors set their own scroll-mt-* offsets. */
+    scroll-behavior: smooth;
+    /* Anchors land just below the sticky nav. */
+    scroll-padding-top: var(--hdr);
     -webkit-font-smoothing: antialiased;
     /* Browser-drawn surfaces use the palette too. */
     accent-color: var(--color-accent);

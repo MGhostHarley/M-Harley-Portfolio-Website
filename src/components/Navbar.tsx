@@ -28,6 +28,23 @@ export default function Navbar({ currentPage, sky }: NavbarProps) {
   const close = () => setOpen(null)
   const toggle = (panel: Panel) => setOpen(open === panel ? null : panel)
 
+  // Sections fill the screen below the nav, so keep --hdr equal to its real
+  // height, which grows if the pill wraps to a second row.
+  useEffect(() => {
+    const nav = navRef.current
+    if (!nav || typeof ResizeObserver === 'undefined') return
+    const root = document.documentElement
+    const observer = new ResizeObserver(([entry]) => {
+      const height = entry.borderBoxSize[0]?.blockSize ?? nav.offsetHeight
+      root.style.setProperty('--hdr', `${height}px`)
+    })
+    observer.observe(nav)
+    return () => {
+      observer.disconnect()
+      root.style.removeProperty('--hdr')
+    }
+  }, [])
+
   // Close the menu or sky panel on Escape or on a click outside the navigation.
   useEffect(() => {
     if (!open) return
@@ -62,7 +79,7 @@ export default function Navbar({ currentPage, sky }: NavbarProps) {
     <nav
       ref={navRef}
       aria-label="Main navigation"
-      className="sticky top-0 z-20 pt-3 [view-transition-name:site-nav]"
+      className="sticky top-0 z-20 pt-2 [view-transition-name:site-nav] md:pt-3"
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) close()
       }}
@@ -72,13 +89,18 @@ export default function Navbar({ currentPage, sky }: NavbarProps) {
       <div className="relative page flex min-h-14 flex-wrap items-center gap-x-1 gap-y-1 rounded-[28px] border border-line bg-night/95 py-1 pr-1.5 pl-4 backdrop-blur-md sm:gap-x-2 sm:pl-5 lg:gap-x-4">
         <a
           href="/"
-          className="mr-auto inline-flex min-h-11 shrink-0 items-center font-serif text-xl font-bold"
+          aria-label="Em Harley, home"
+          className="mr-auto inline-flex min-h-11 shrink-0 items-center"
           onClick={close}
         >
-          {/* Wrapped so the flex link doesn't drop the space between words. */}
-          <span>
-            Em <span className="text-muted">Harley</span>
-          </span>
+          {/* The favicon doubles as the wordmark. */}
+          <img
+            src="/favicon.svg"
+            alt=""
+            width="64"
+            height="64"
+            className="size-9"
+          />
         </a>
         {/* Below lg the list is a dropdown under the menu button. */}
         <ul

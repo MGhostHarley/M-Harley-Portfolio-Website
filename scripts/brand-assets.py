@@ -1,18 +1,16 @@
 """
-Builds the favicon set and social preview from the site's own fonts and colors.
+Builds the social preview from the site's own fonts and colors.
+The favicon set is rendered from public/favicon.svg by scripts/favicons.sh.
 
-    python3 -m pip install pillow fonttools
+    python3 -m pip install pillow
     python3 scripts/brand-assets.py
 
 Run from the repository root after `npm install` (the fonts come from node_modules).
-Writes public/favicon.svg, favicon.ico, favicon-32x32.png, favicon-96x96.png, apple-touch-icon.png, social-preview.png.
+Writes public/social-preview.png.
 """
 import math
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
-from fontTools.ttLib import TTFont
-from fontTools.pens.svgPathPen import SVGPathPen
-from fontTools.pens.transformPen import TransformPen
 
 ROOT = Path(__file__).resolve().parent.parent
 FONTS = ROOT / 'node_modules/@fontsource'
@@ -58,71 +56,6 @@ def rounded_mask(size, radius):
     mask = Image.new('L', size, 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, size[0] - 1, size[1] - 1), radius, fill=255)
     return mask
-
-
-# ---------- Favicon: the nav's "Em" on the night sky, underlined by the name-highlight gradient ----------
-
-# Shared proportions (fractions of the icon's size), so the PNG and SVG match.
-LETTERS = 0.54  # font size
-LIFT = 0.07  # letters sit above center to make room for the stroke
-STROKE_W, STROKE_H, STROKE_GAP = 0.62, 0.075, 0.07
-RADIUS = 0.22
-EDGE = (44, 46, 54)  # a faint border so the tile holds its shape on dark tab bars
-
-
-def favicon_png(size, touch=False):
-    """touch: a full-bleed square for iOS, which rounds the corners itself."""
-    scale = 4  # draw large, then downsample for smooth edges
-    s = size * scale
-    tile = Image.new('RGB', (s, s), NIGHT)
-    draw = ImageDraw.Draw(tile)
-    if not touch:
-        draw.rounded_rectangle((0, 0, s - 1, s - 1), round(s * RADIUS), outline=EDGE, width=max(scale, round(s * 0.03)))
-    font = ImageFont.truetype(str(SERIF), round(s * LETTERS))
-    box = draw.textbbox((0, 0), 'Em', font=font)
-    x = (s - (box[2] - box[0])) / 2 - box[0]
-    y = (s - (box[3] - box[1])) / 2 - box[1] - s * LIFT
-    draw.text((x, y), 'Em', font=font, fill=SNOW)
-    sw, sh = round(s * STROKE_W), round(s * STROKE_H)
-    stroke = gradient(sw, sh)
-    top = round(y + box[3] + s * STROKE_GAP)
-    tile.paste(stroke, ((s - sw) // 2, top), rounded_mask((sw, sh), sh // 2))
-    if touch:
-        return tile.resize((size, size), Image.LANCZOS)
-    icon = Image.new('RGBA', (s, s), (0, 0, 0, 0))
-    icon.paste(tile, (0, 0), rounded_mask((s, s), round(s * RADIUS)))
-    return icon.resize((size, size), Image.LANCZOS)
-
-
-def favicon_svg():
-    """Glyphs as paths, so the icon looks the same without the font installed."""
-    font = TTFont(str(SERIF))
-    glyphs = font.getGlyphSet()
-    cmap = font.getBestCmap()
-    units = font['head'].unitsPerEm
-    size = 64
-    k = size * LETTERS / units
-    names = [cmap[ord(c)] for c in 'Em']
-    advance = sum(font['hmtx'][n][0] for n in names) * k
-    ascent = font['OS/2'].sCapHeight * k
-    x0, baseline = (size - advance) / 2, (size + ascent) / 2 - size * LIFT
-    pen = SVGPathPen(glyphs)
-    x = x0
-    for n in names:
-        glyphs[n].draw(TransformPen(pen, (k, 0, 0, -k, x, baseline)))
-        x += font['hmtx'][n][0] * k
-    hex_color = lambda rgb: '#%02x%02x%02x' % rgb
-    stops = ''.join(f'<stop offset="{i / 2:.1f}" stop-color="{hex_color(c)}"/>' for i, c in enumerate(GRADIENT))
-    sw, sh = size * STROKE_W, size * STROKE_H
-    return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}">'
-        f'<defs><linearGradient id="g">{stops}</linearGradient></defs>'
-        f'<rect x="1" y="1" width="{size - 2}" height="{size - 2}" rx="{size * RADIUS:.1f}" '
-        f'fill="{hex_color(NIGHT)}" stroke="{hex_color(EDGE)}" stroke-width="2"/>'
-        f'<path fill="{hex_color(SNOW)}" d="{pen.getCommands()}"/>'
-        f'<rect x="{(size - sw) / 2:.2f}" y="{baseline + size * STROKE_GAP:.2f}" width="{sw:.2f}" height="{sh:.2f}" '
-        f'rx="{sh / 2:.2f}" fill="url(#g)"/></svg>\n'
-    )
 
 
 # ---------- Social preview ----------
@@ -213,13 +146,5 @@ def social_preview():
 
 
 if __name__ == '__main__':
-    (PUBLIC / 'favicon.svg').write_text(favicon_svg())
-    favicon_png(32).save(PUBLIC / 'favicon-32x32.png')
-    # Google Search wants icon sizes in multiples of 48px.
-    favicon_png(96).save(PUBLIC / 'favicon-96x96.png')
-    # For crawlers and tools that request /favicon.ico without reading the page.
-    favicon_png(48).save(PUBLIC / 'favicon.ico', sizes=[(16, 16), (32, 32), (48, 48)])
-    favicon_png(180, touch=True).save(PUBLIC / 'apple-touch-icon.png')
     social_preview().save(PUBLIC / 'social-preview.png', optimize=True)
-    for f in ['favicon.svg', 'favicon.ico', 'favicon-32x32.png', 'favicon-96x96.png', 'apple-touch-icon.png', 'social-preview.png']:
-        print(f, (PUBLIC / f).stat().st_size // 1024, 'kB')
+    print('social-preview.png', (PUBLIC / 'social-preview.png').stat().st_size // 1024, 'kB')

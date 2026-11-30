@@ -76,7 +76,7 @@ export default function CaseStudy(study: CaseStudyData) {
     <article
       id={id}
       aria-labelledby={`${id}-title`}
-      className="scroll-mt-24 border-b border-line pb-18 not-last:mb-18 last:border-0"
+      className="w-full min-w-0 scroll-mt-30"
     >
       <header className="grid gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         <div>

@@ -65,6 +65,8 @@ export interface Metric {
 export interface Faq {
   question: string
   answer: string
+  /** Also shown in the About section on the home page. */
+  featured?: boolean
 }
 
 export interface FaqGroup {
